@@ -1,0 +1,12 @@
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# XAMPP / local server stuff (if present)
+htdocs/
+mysql/
