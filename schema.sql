@@ -1,0 +1,172 @@
+-- Database schema inferred from PHP code
+-- MySQL / MariaDB
+
+CREATE DATABASE IF NOT EXISTS semester_project
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
+
+USE semester_project;
+
+-- Users
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  fullname VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  phone VARCHAR(50) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  remember_token VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Categories
+CREATE TABLE IF NOT EXISTS categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  slug VARCHAR(120) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- Menu items
+CREATE TABLE IF NOT EXISTS menu_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  category_id INT NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  FOREIGN KEY (category_id) REFERENCES categories(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Cart
+CREATE TABLE IF NOT EXISTS cart (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  item_id INT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (item_id) REFERENCES menu_items(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Orders
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  fullname VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  total_amount DECIMAL(10,2) NOT NULL,
+  payment_method VARCHAR(50) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Order items
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  item_id INT NOT NULL,
+  quantity INT NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (item_id) REFERENCES menu_items(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Reservations
+CREATE TABLE IF NOT EXISTS reservations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  `date` DATE NOT NULL,
+  `time` TIME NOT NULL,
+  people INT NOT NULL,
+  flexible_time TINYINT(1) NOT NULL DEFAULT 0,
+  seating VARCHAR(50) DEFAULT NULL,
+  special_requests TEXT DEFAULT NULL,
+  message TEXT DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Testimonials (reviews)
+CREATE TABLE IF NOT EXISTS testimonials (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  role VARCHAR(100) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  source VARCHAR(50) NOT NULL,
+  message TEXT NOT NULL,
+  image VARCHAR(255) DEFAULT NULL,
+  rating INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Contact messages
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- About section content
+CREATE TABLE IF NOT EXISTS about_section (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  subtitle VARCHAR(255) NOT NULL,
+  feature1 VARCHAR(255) NOT NULL,
+  feature2 VARCHAR(255) NOT NULL,
+  feature3 VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  image_path VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+-- Chefs / Team
+CREATE TABLE IF NOT EXISTS chefs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  role VARCHAR(100) NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  twitter VARCHAR(255) DEFAULT NULL,
+  facebook VARCHAR(255) DEFAULT NULL,
+  instagram VARCHAR(255) DEFAULT NULL,
+  linkedin VARCHAR(255) DEFAULT NULL
+) ENGINE=InnoDB;
+
+-- Events
+CREATE TABLE IF NOT EXISTS events (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  description TEXT NOT NULL,
+  features TEXT NOT NULL,
+  image VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+-- Gallery
+CREATE TABLE IF NOT EXISTS gallery (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  image_path VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+-- Specials
+CREATE TABLE IF NOT EXISTS specials (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  day VARCHAR(20) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  subtitle VARCHAR(255) NOT NULL,
+  description TEXT NOT NULL,
+  image VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
